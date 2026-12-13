@@ -70,17 +70,17 @@ public class AvaloniaSkiaInkCanvasSettings
     /// <summary>
     /// 是否锁定最小橡皮擦尺寸，即要求橡皮擦尺寸最小为 <see cref="MinEraserSize"/> 大小
     /// </summary>
-    public bool LockMinEraserSize { init; get; } = true;
+    public bool LockMinEraserSize { set; get; } = true;
 
     /// <summary>
     /// 最小橡皮擦尺寸。仅当 <see cref="LockMinEraserSize"/> 为 true 时生效
     /// </summary>
-    public Size MinEraserSize { init; get; } = DefaultEraserSize;
+    public Size MinEraserSize { set; get; } = DefaultEraserSize;
 
     /// <summary>
     /// 最大橡皮擦尺寸。理论上用不着，只是用来限制尺寸而已
     /// </summary>
-    public Size MaxEraserSize { init; get; } = new Size(600, 600);
+    public Size MaxEraserSize { set; get; } = new Size(600, 600);
 
     /// <summary>
     /// 当使用位图缓存（<see cref="IsBitmapCacheEnabled"/> 为 <see langword="true"/>）时，最大的位图缓存大小。单位为像素。
