@@ -14,17 +14,16 @@ InkBeautifier 将离散的鼠标、触控笔或触摸输入转换为平滑、动
 
 | 项目 | 用途 |
 | --- | --- |
-| `Code/InkBeautifierLib` | 平台无关的笔迹美化算法，接收输入点并输出闭合轮廓 |
-| `Code/InkBeautifierAvaloniaDemo` | 可交互的 Avalonia 示例画板 |
-| `Code/InkBeautifierAvaloniaTests` | 算法与真实 Skia 渲染回归测试 |
+| `InkBeautifierLib` | 平台无关的笔迹美化算法，接收输入点并输出闭合轮廓 |
+| `InkBeautifierAvaloniaDemo` | 可交互的 Avalonia 示例画板 |
 
 ## 运行示例
 
-需要安装 .NET 10 SDK。以下命令均在本 README 所在目录执行：
+需要安装 .NET 10 SDK。以下命令均在仓库根目录执行：
 
 ```shell
-dotnet build InkBeautifier.slnx
-dotnet run --project Code/InkBeautifierAvaloniaDemo/InkBeautifierAvaloniaDemo.csproj
+dotnet build InkBeautifierAvaloniaDemo/InkBeautifierAvaloniaDemo.csproj
+dotnet run --project InkBeautifierAvaloniaDemo/InkBeautifierAvaloniaDemo.csproj
 ```
 
 打开画板后，可使用鼠标左键、触控笔或触摸书写：
@@ -36,7 +35,7 @@ dotnet run --project Code/InkBeautifierAvaloniaDemo/InkBeautifierAvaloniaDemo.cs
 
 ## 接入算法库
 
-在调用项目中添加对 `Code/InkBeautifierLib/InkBeautifierLib.csproj` 的项目引用。当前算法库目标框架为 `net10.0`。
+在调用项目中添加对 `InkBeautifierLib/InkBeautifierLib.csproj` 的项目引用。当前算法库目标框架为 `net10.0`。
 
 ### 1. 创建美化器
 
@@ -113,7 +112,7 @@ InkBeautifierResult up = beautifier.Process(new InkInputPoint(
 
 `Down` 返回空轮廓是正常行为；被过滤的输入可能返回上一次轮廓。不要仅根据 `WasAccepted` 判断笔画是否结束，应始终检查 `IsCompleted`，包括被过滤的 `Up`。
 
-Avalonia 的完整接入示例见 [InkCanvas.cs](Code/InkBeautifierAvaloniaDemo/InkCanvas.cs)，其中使用同一个 `StreamGeometry` 的多个闭合 Figure 和 `FillRule.NonZero` 绘制每笔笔迹。
+Avalonia 的完整接入示例见 [InkCanvas.cs](../../InkBeautifierAvaloniaDemo/InkCanvas.cs)，其中使用同一个 `StreamGeometry` 的多个闭合 Figure 和 `FillRule.NonZero` 绘制每笔笔迹。
 
 ### 4. 清理状态
 
@@ -137,14 +136,6 @@ beautifier.Reset();
 
 建议在原始输入坐标系内计算笔迹，仅在绘制阶段统一变换轮廓。若调整算法输入坐标的尺度，应同时评估笔宽、距离阈值和速度响应，而不是只缩放点的位置。
 
-## 测试与算法说明
-
-运行回归测试：
-
-```shell
-dotnet test Code/InkBeautifierAvaloniaTests/InkBeautifierAvaloniaTests.csproj
-```
-
-测试覆盖采样、笔宽变化、端帽、交叠轮廓及真实 Skia 渲染。截图输出用于检查视觉效果，不应只依靠测试通过判断渲染质量。
+## 算法说明
 
 算法细节见 [笔迹美化算法完全实现详解](Docs/笔迹美化算法完全实现详解.md)。

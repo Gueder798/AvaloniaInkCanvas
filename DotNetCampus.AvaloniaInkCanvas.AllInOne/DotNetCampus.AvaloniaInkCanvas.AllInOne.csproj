@@ -21,9 +21,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\DotNetCampus.AvaloniaInkCanvas\**\*.cs" LinkBase="AvaloniaInkCanvas" />
-    <Compile Include="..\DotNetCampus.InkCanvas.InkCore\**\*.cs" LinkBase="InkCore" />
-    <Compile Include="..\DotNetCampus.InkCanvas.SkiaInk\**\*.cs" LinkBase="SkiaInk" />
+    <Compile Include="..\DotNetCampus.AvaloniaInkCanvas\**\*.cs" Exclude="..\DotNetCampus.AvaloniaInkCanvas\obj\**;..\DotNetCampus.AvaloniaInkCanvas\bin\**" LinkBase="AvaloniaInkCanvas" />
+    <Compile Include="..\DotNetCampus.InkCanvas.InkCore\**\*.cs" Exclude="..\DotNetCampus.InkCanvas.InkCore\obj\**;..\DotNetCampus.InkCanvas.InkCore\bin\**" LinkBase="InkCore" />
+    <Compile Include="..\DotNetCampus.InkCanvas.SkiaInk\**\*.cs" Exclude="..\DotNetCampus.InkCanvas.SkiaInk\obj\**;..\DotNetCampus.InkCanvas.SkiaInk\bin\**" LinkBase="SkiaInk" />
   </ItemGroup>
 
 </Project>

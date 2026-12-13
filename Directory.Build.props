@@ -15,7 +15,6 @@
     <SourceLinkVersion>10.0.300</SourceLinkVersion>
 
     <!-- Build -->
-    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
     <Deterministic>true</Deterministic>
     <!--
       Add NoWarn to remove build warnings

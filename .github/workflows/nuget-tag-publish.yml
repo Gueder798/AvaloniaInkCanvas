@@ -26,5 +26,5 @@ jobs:
 
     - name: Publish
       run: |
-        dotnet nuget push ".\artifacts\package\release\*.nupkg" --api-key ${{ secrets.GITHUB_TOKEN }} --source https://nuget.pkg.github.com/${{ github.repository_owner }}
-        dotnet nuget push ".\artifacts\package\release\*.nupkg" --api-key ${{ secrets.NugetKey }} --source https://api.nuget.org/v3/index.json
+        dotnet nuget push ".\DotNetCampus.AvaloniaInkCanvas.AllInOne\bin\Release\*.nupkg" --api-key ${{ secrets.GITHUB_TOKEN }} --source https://nuget.pkg.github.com/${{ github.repository_owner }}
+        dotnet nuget push ".\DotNetCampus.AvaloniaInkCanvas.AllInOne\bin\Release\*.nupkg" --api-key ${{ secrets.NugetKey }} --source https://api.nuget.org/v3/index.json
