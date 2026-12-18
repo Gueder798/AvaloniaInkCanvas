@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="DotNetCampus.Logger" Version="$(DotNetCampusLoggerVersion)" />
+    <PackageReference Include="DotNetCampus.Logger" Version="$(LoggerVersion)" />
   </ItemGroup>
 
 </Project>

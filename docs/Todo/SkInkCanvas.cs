@@ -1,9 +1,9 @@
 ﻿using System.Diagnostics;
 using System.Numerics;
-using DotNetCampus.Inking;
-using DotNetCampus.Inking.Primitive;
-using DotNetCampus.Inking.Settings;
-using DotNetCampus.Inking.Utils;
+using Gueder798.Inking;
+using Gueder798.Inking.Primitive;
+using Gueder798.Inking.Settings;
+using Gueder798.Inking.Utils;
 using Microsoft.Maui.Graphics;
 
 using SkiaSharp;
@@ -12,7 +12,7 @@ using UnoInk.Inking.InkCore.Diagnostics;
 using UnoInk.Inking.InkCore.Interactives;
 using UnoInk.Inking.InkCore.Settings;
 using UnoInk.Inking.X11Platforms;
-using static DotNetCampus.Inking.Primitive.RectExtension;
+using static Gueder798.Inking.Primitive.RectExtension;
 
 namespace UnoInk.Inking.InkCore;
 

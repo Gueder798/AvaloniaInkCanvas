@@ -21,6 +21,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DotNetCampus.AvaloniaInkCanvas\DotNetCampus.AvaloniaInkCanvas.csproj" />
+    <ProjectReference Include="..\Gueder798.AvaloniaInkCanvas\Gueder798.AvaloniaInkCanvas.csproj" />
   </ItemGroup>
 </Project>

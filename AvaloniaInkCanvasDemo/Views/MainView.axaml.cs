@@ -3,9 +3,9 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Skia;
 using AvaloniaInkCanvasDemo.Views.ErasingView;
-using DotNetCampus.Inking;
-using DotNetCampus.Inking.Erasing;
-using DotNetCampus.Inking.StrokeRenderers.WpfForSkiaInkStrokeRenderers;
+using Gueder798.Inking;
+using Gueder798.Inking.Erasing;
+using Gueder798.Inking.StrokeRenderers.WpfForSkiaInkStrokeRenderers;
 using SkiaSharp;
 
 namespace AvaloniaInkCanvasDemo.Views;

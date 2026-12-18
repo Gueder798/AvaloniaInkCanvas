@@ -9,7 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-using DotNetCampus.Inking.Erasing;
+using Gueder798.Inking.Erasing;
 
 namespace AvaloniaInkCanvasDemo.Views.ErasingView;
 

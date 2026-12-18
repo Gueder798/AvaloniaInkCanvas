@@ -1,4 +1,4 @@
-﻿# DotNetCampus.InkCanvas
+﻿# Gueder798.InkCanvas
 
 书写笔迹画板
 
@@ -10,18 +10,18 @@
 
 ### 快速开始
 
-1. 安装 NuGet 包 [`DotNetCampus.AvaloniaInkCanvas`](https://www.nuget.org/packages/DotNetCampus.AvaloniaInkCanvas)
+1. 安装 NuGet 包 [`Gueder798.AvaloniaInkCanvas`](https://www.nuget.org/packages/Gueder798.AvaloniaInkCanvas)
 
    ```xml
      <ItemGroup>
-       <PackageReference Include="DotNetCampus.AvaloniaInkCanvas" Version="1.0.0" />
+       <PackageReference Include="Gueder798.AvaloniaInkCanvas" Version="1.0.0" />
      </ItemGroup>
    ```
 
 2. 在 XAML 中使用 InkCanvas 控件
 
    ```xml
-   xmlns:inking="using:DotNetCampus.Inking"
+   xmlns:inking="using:Gueder798.Inking"
    
    <inking:InkCanvas x:Name="InkCanvas"/>
    ```
@@ -166,7 +166,7 @@ internal class CustomEraserView : Control, IEraserView
 
 # 开源社区
 
-如果你希望参与贡献，欢迎 [Pull Request](https://github.com/dotnet-campus/DotNetCampus.InkCanvas/pulls)，或给我们 [报告 Bug](https://github.com/dotnet-campus/DotNetCampus.InkCanvas/issues/new)
+如果你希望参与贡献，欢迎 [Pull Request](https://github.com/Gueder798/AvaloniaInkCanvas/pulls)，或给我们 [报告 Bug](https://github.com/Gueder798/AvaloniaInkCanvas/issues/new)
 
 # 授权协议
 

@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Gueder798.Inking</RootNamespace>
+    <AssemblyName>Gueder798.AvaloniaInkCanvas</AssemblyName>
+    <PackageId>Gueder798.AvaloniaInkCanvas</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- 默认构建即产出可直接发布的单程序集，同时作为唯一的 NuGet 打包入口 -->
+    <IsPackable>true</IsPackable>
+    <Description>Avalonia InkCanvas with inking core and Skia renderer bundled into a single assembly.</Description>
+    <PackageTags>avalonia;inkcanvas;ink;skia;handwriting</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="DotNetCampus.Numerics.Geometry" Version="$(GeometryVersion)" />
+    <PackageReference Include="DotNetCampus.Logger" Version="$(LoggerVersion)" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="$(SourceLinkVersion)" Condition="'$(GITHUB_ACTIONS)' == 'true'">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!--
+     InkCore / SkiaInk 仅作为源码目录保留，编译进本程序集。
+     这样默认构建只输出 Gueder798.AvaloniaInkCanvas.dll，不再附带多个散装 DLL。
+   -->
+  <ItemGroup>
+    <Compile Include="..\Gueder798.InkCanvas.InkCore\**\*.cs"
+             Exclude="..\Gueder798.InkCanvas.InkCore\obj\**;..\Gueder798.InkCanvas.InkCore\bin\**"
+             LinkBase="InkCore" />
+    <Compile Include="..\Gueder798.InkCanvas.SkiaInk\**\*.cs"
+             Exclude="..\Gueder798.InkCanvas.SkiaInk\obj\**;..\Gueder798.InkCanvas.SkiaInk\bin\**"
+             LinkBase="SkiaInk" />
+  </ItemGroup>
+
+</Project>

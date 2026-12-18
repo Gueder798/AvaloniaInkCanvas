@@ -7,8 +7,12 @@ on:
 
 jobs:
   build:
-
     runs-on: windows-latest
+
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
 
     steps:
     - uses: actions/checkout@v5
@@ -24,7 +28,22 @@ jobs:
         dotnet build --configuration Release
         dotnet pack --configuration Release --no-build
 
-    - name: Publish
-      run: |
-        dotnet nuget push ".\DotNetCampus.AvaloniaInkCanvas.AllInOne\bin\Release\*.nupkg" --api-key ${{ secrets.GITHUB_TOKEN }} --source https://nuget.pkg.github.com/${{ github.repository_owner }}
-        dotnet nuget push ".\DotNetCampus.AvaloniaInkCanvas.AllInOne\bin\Release\*.nupkg" --api-key ${{ secrets.NugetKey }} --source https://api.nuget.org/v3/index.json
+    - name: Publish to GitHub Packages
+      run: >
+        dotnet nuget push ".\Gueder798.AvaloniaInkCanvas\bin\Release\*.nupkg"
+        --api-key ${{ secrets.GITHUB_TOKEN }}
+        --source https://nuget.pkg.github.com/${{ github.repository_owner }}
+        --skip-duplicate
+
+    - name: NuGet login (OIDC to temporary API key)
+      id: login
+      uses: NuGet/login@v1
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
+    - name: Publish to nuget.org
+      run: >
+        dotnet nuget push ".\Gueder798.AvaloniaInkCanvas\bin\Release\*.nupkg"
+        --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+        --source https://api.nuget.org/v3/index.json
+        --skip-duplicate

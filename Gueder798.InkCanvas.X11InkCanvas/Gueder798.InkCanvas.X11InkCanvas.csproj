@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Gueder798.InkCanvas.InkCore\Gueder798.InkCanvas.InkCore.csproj" />
+    <ProjectReference Include="..\Gueder798.InkCanvas.SkiaInk\Gueder798.InkCanvas.SkiaInk.csproj" />
+    <ProjectReference Include="..\X11ApplicationFramework\X11ApplicationFramework.csproj" />
+  </ItemGroup>
+
+</Project>

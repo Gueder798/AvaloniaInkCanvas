@@ -1,4 +1,4 @@
-﻿# DotNetCampus.InkCanvas
+﻿# Gueder798.InkCanvas
 
 The InkCanvas control for .NET applications, such as Avalonia, providing a versatile canvas for handwriting and drawing.
 
@@ -6,7 +6,7 @@ The InkCanvas control for .NET applications, such as Avalonia, providing a versa
 
 | Build | NuGet |
 |--|--|
-|![](https://github.com/dotnet-campus/DotNetCampus.InkCanvas/workflows/.NET%20Build/badge.svg)|[![](https://img.shields.io/nuget/v/DotNetCampus.AvaloniaInkCanvas.svg)](https://www.nuget.org/packages/DotNetCampus.AvaloniaInkCanvas)|
+|![](https://github.com/Gueder798/AvaloniaInkCanvas/workflows/.NET%20Build/badge.svg)|[![](https://img.shields.io/nuget/v/Gueder798.AvaloniaInkCanvas.svg)](https://www.nuget.org/packages/Gueder798.AvaloniaInkCanvas)|
 
 [中文文档](./README_zh-CN.md)
 
@@ -18,18 +18,18 @@ This project originated from: https://github.com/AvaloniaUI/Avalonia/issues/1477
 
 ### Quick Start
 
-1. Install the NuGet package [`DotNetCampus.AvaloniaInkCanvas`](https://www.nuget.org/packages/DotNetCampus.AvaloniaInkCanvas)
+1. Install the NuGet package [`Gueder798.AvaloniaInkCanvas`](https://www.nuget.org/packages/Gueder798.AvaloniaInkCanvas)
 
    ```xml
      <ItemGroup>
-       <PackageReference Include="DotNetCampus.AvaloniaInkCanvas" Version="1.0.0" />
+       <PackageReference Include="Gueder798.AvaloniaInkCanvas" Version="1.0.0" />
      </ItemGroup>
    ```
 
 2. Use the `InkCanvas` control in XAML:
 
    ```xml
-   xmlns:inking="using:DotNetCampus.Inking"
+   xmlns:inking="using:Gueder798.Inking"
    
    <inking:InkCanvas x:Name="InkCanvas"/>
    ```
@@ -178,9 +178,9 @@ You can export the strokes drawn on the `InkCanvas` to an SVG image format. Here
 
 # Contributing
 
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/dotnet-campus/DotNetCampus.InkCanvas/pulls)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/Gueder798/AvaloniaInkCanvas/pulls)
 
-If you would like to contribute, feel free to create a [Pull Request](https://github.com/dotnet-campus/DotNetCampus.InkCanvas/pulls), or give us [Bug Report](https://github.com/dotnet-campus/DotNetCampus.InkCanvas/issues/new).
+If you would like to contribute, feel free to create a [Pull Request](https://github.com/Gueder798/AvaloniaInkCanvas/pulls), or give us [Bug Report](https://github.com/Gueder798/AvaloniaInkCanvas/issues/new).
 
 # License
 
