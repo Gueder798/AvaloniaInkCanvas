@@ -1,8 +1,8 @@
-# 发布与构建对照清单
+﻿# 发布与构建对照清单
 
 > 本文档记录仓库当前的构建/发布配置，供发布时逐项对照。最后核对：2026-12-18。
 
-## 一、当前身份信息（改造后）
+## 一、当前身份信息
 
 | 项目 | 当前值 |
 | --- | --- |
@@ -12,11 +12,10 @@
 | 仓库地址 | `https://github.com/Gueder798/AvaloniaInkCanvas` |
 | 本地占位版本 | `0.0.1`（`build/Version.props`，正式版本由 tag 覆盖） |
 | 目标框架 | `net8.0` |
-| 许可证 | MIT |
+| 许可证 | LGPL-3.0-or-later（`LICENSE` + `COPYING` + `THIRD-PARTY-NOTICES.md` 随包附带） |
 
-仓库自有部分已无任何 `DotNetCampus` 痕迹——目录名、项目名、程序集名、命名空间、路径都已改为 `Gueder798.*`。
 
-**刻意保留的外部依赖**（不是遗漏，改了会编译/发布失败）：
+**刻意保留的外部依赖**：
 
 - NuGet 包 `DotNetCampus.Numerics.Geometry`、`DotNetCampus.Logger` 及其命名空间 `DotNetCampus.Numerics` / `DotNetCampus.Logging`
 - 发布工具 `dotnetCampus.TagToVersion`

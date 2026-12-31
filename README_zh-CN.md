@@ -170,4 +170,8 @@ internal class CustomEraserView : Control, IEraserView
 
 # 授权协议
 
-[![](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](./LICENSE)
+[![](https://img.shields.io/badge/License-LGPL--3.0-blue?style=flat-square)](./LICENSE)
+
+本项目采用 [GNU 宽通用公共许可证第 3 版（LGPL-3.0）](./LICENSE) 授权（`LGPL-3.0-only`）。LGPL-3.0 通过引用纳入的 GNU GPL v3.0 全文见 [COPYING](./COPYING)。
+
+本仓库 fork 自采用 MIT 协议的 [DotNetCampus.InkCanvas](https://github.com/dotnet-campus/DotNetCampus.InkCanvas)。源自原项目及其他第三方的代码部分仍保留其原有 MIT 授权，相关声明见 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。协议变更前发布的版本（包括标签 `1.0.0`）仍以 MIT 协议提供。

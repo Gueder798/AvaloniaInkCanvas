@@ -184,4 +184,8 @@ If you would like to contribute, feel free to create a [Pull Request](https://gi
 
 # License
 
-[![](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](./LICENSE)
+[![](https://img.shields.io/badge/License-LGPL--3.0-blue?style=flat-square)](./LICENSE)
+
+This project is licensed under the [GNU Lesser General Public License v3.0](./LICENSE) (`LGPL-3.0-only`). The text of the GNU GPL v3.0, which LGPL-3.0 incorporates by reference, is in [COPYING](./COPYING).
+
+This repository is a fork of the MIT-licensed [DotNetCampus.InkCanvas](https://github.com/dotnet-campus/DotNetCampus.InkCanvas). Portions originating from the original project and other third parties remain under their original MIT licenses; see [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md) for the retained notices. Releases published before the license change (including tag `1.0.0`) remain available under the MIT License.
