@@ -71,26 +71,27 @@ public class InkCanvas : Control
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
-        if (EditingMode == InkCanvasEditingMode.None)
-        {
-            return;
-        }
+        if (EditingMode is InkCanvasEditingMode.None) return;
 
         var args = ToArgs(e);
         _inputDictionary[e.Pointer.Id] = new InputInfo(args.StylusPoint);
 
-        if (EditingMode == InkCanvasEditingMode.Ink)
+        switch (EditingMode)
         {
-            if (!IsDuringInput)
-            {
-                AvaloniaSkiaInkCanvas.WritingStart();
-            }
+            // 由于前面的卫语句已经提前排除了这种情况，这里的switch没有加InkCanvasEditingMode.None
+            case InkCanvasEditingMode.Ink:
+                if (!IsDuringInput)
+                {
+                    AvaloniaSkiaInkCanvas.WritingStart();
+                }
 
-            AvaloniaSkiaInkCanvas.WritingDown(in args);
-        }
-        else if (EditingMode == InkCanvasEditingMode.EraseByPoint)
-        {
-            EraserMode.EraserDown(in args);
+                AvaloniaSkiaInkCanvas.WritingDown(in args);
+                break;
+            case InkCanvasEditingMode.EraseByPoint:
+                EraserMode.EraserDown(in args);
+                break;
+            default:
+                return;
         }
 
         base.OnPointerPressed(e);
@@ -98,10 +99,7 @@ public class InkCanvas : Control
 
     protected override void OnPointerMoved(PointerEventArgs e)
     {
-        if (EditingMode == InkCanvasEditingMode.None)
-        {
-            return;
-        }
+        if (EditingMode is InkCanvasEditingMode.None) return;
 
         if (!_inputDictionary.TryGetValue(e.Pointer.Id, out var inputInfo))
         {
@@ -112,13 +110,17 @@ public class InkCanvas : Control
         var args = ToArgs(e, inputInfo);
         inputInfo.LastStylusPoint = args.StylusPoint;
 
-        if (EditingMode == InkCanvasEditingMode.Ink)
+        // 同上
+        switch (EditingMode)
         {
-            AvaloniaSkiaInkCanvas.WritingMove(in args);
-        }
-        else if (EditingMode == InkCanvasEditingMode.EraseByPoint)
-        {
-            EraserMode.EraserMove(in args);
+            case InkCanvasEditingMode.Ink:
+                AvaloniaSkiaInkCanvas.WritingMove(in args);
+                break;
+            case InkCanvasEditingMode.EraseByPoint:
+                EraserMode.EraserMove(in args);
+                break;
+            default:
+                return;
         }
 
         base.OnPointerMoved(e);
@@ -126,10 +128,7 @@ public class InkCanvas : Control
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
-        if (EditingMode == InkCanvasEditingMode.None)
-        {
-            return;
-        }
+        if (EditingMode is InkCanvasEditingMode.None) return;
 
         if (!_inputDictionary.Remove(e.Pointer.Id, out var inputInfo))
         {
@@ -140,18 +139,22 @@ public class InkCanvas : Control
         var args = ToArgs(e);
         inputInfo.LastStylusPoint = args.StylusPoint;
 
-        if (EditingMode == InkCanvasEditingMode.Ink)
+        // 同上
+        switch (EditingMode)
         {
-            AvaloniaSkiaInkCanvas.WritingUp(in args);
+            case InkCanvasEditingMode.Ink:
+                AvaloniaSkiaInkCanvas.WritingUp(in args);
 
-            if (!IsDuringInput)
-            {
-                AvaloniaSkiaInkCanvas.WritingCompleted();
-            }
-        }
-        else if (EditingMode == InkCanvasEditingMode.EraseByPoint)
-        {
-            EraserMode.EraserUp(in args);
+                if (!IsDuringInput)
+                {
+                    AvaloniaSkiaInkCanvas.WritingCompleted();
+                }
+                break;
+            case InkCanvasEditingMode.EraseByPoint:
+                EraserMode.EraserUp(in args);
+                break;
+            default:
+                return;
         }
 
         base.OnPointerReleased(e);
