@@ -2,7 +2,9 @@
 
 public enum InkCanvasEditingMode
 {
-    None = 0,
-    Ink = 1,
-    EraseByPoint = 5,
+    None,
+    Ink,
+    InkRectangle,
+    InkLine,
+    EraseByPoint,
 }
