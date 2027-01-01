@@ -8,6 +8,7 @@ using Gueder798.Inking.Contexts;
 using Gueder798.Inking.Erasing;
 using Gueder798.Inking.Interactives;
 using Gueder798.Inking.Primitive;
+using Gueder798.Inking.Shapes;
 using Gueder798.Inking.Utils;
 
 namespace Gueder798.Inking;
@@ -34,6 +35,12 @@ public class InkCanvas : Control
             if (IsDuringInput)
             {
                 throw new InvalidOperationException($"EditingMode should not be switched during the input process.");
+            }
+
+            // 正常流程下无输入时不会存在草稿；这里防御异常中断留下的预览。
+            if (AvaloniaSkiaInkCanvas.ShapeSession.IsActive)
+            {
+                AvaloniaSkiaInkCanvas.ShapeSession.Cancel();
             }
 
             _editingMode = value;
@@ -72,6 +79,27 @@ public class InkCanvas : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         if (EditingMode is InkCanvasEditingMode.None) return;
+
+        if (IsShapeMode(EditingMode))
+        {
+            // 形状拖动期间只接受主指针，其他指针不能改变草稿或输入占用。
+            if (AvaloniaSkiaInkCanvas.ShapeSession.IsActive)
+            {
+                return;
+            }
+
+            var shapeArgs = ToArgs(e);
+            _inputDictionary[e.Pointer.Id] = new InputInfo(shapeArgs.StylusPoint);
+            if (!AvaloniaSkiaInkCanvas.ShapeSession.TryStart(shapeArgs.Id, ToShapeKind(EditingMode), shapeArgs.StylusPoint.Point))
+            {
+                _inputDictionary.Remove(e.Pointer.Id);
+                return;
+            }
+
+            e.Pointer.Capture(this);
+            base.OnPointerPressed(e);
+            return;
+        }
 
         var args = ToArgs(e);
         _inputDictionary[e.Pointer.Id] = new InputInfo(args.StylusPoint);
@@ -119,6 +147,10 @@ public class InkCanvas : Control
             case InkCanvasEditingMode.EraseByPoint:
                 EraserMode.EraserMove(in args);
                 break;
+            case InkCanvasEditingMode.InkRectangle:
+            case InkCanvasEditingMode.InkLine:
+                AvaloniaSkiaInkCanvas.ShapeSession.Move(args.Id, args.StylusPoint.Point);
+                break;
             default:
                 return;
         }
@@ -153,11 +185,46 @@ public class InkCanvas : Control
             case InkCanvasEditingMode.EraseByPoint:
                 EraserMode.EraserUp(in args);
                 break;
+            case InkCanvasEditingMode.InkRectangle:
+            case InkCanvasEditingMode.InkLine:
+                try
+                {
+                    if (!AvaloniaSkiaInkCanvas.ShapeSession.Complete(args.Id, args.StylusPoint.Point))
+                    {
+                        AvaloniaSkiaInkCanvas.ShapeSession.Cancel(args.Id);
+                    }
+                }
+                finally
+                {
+                    e.Pointer.Capture(null);
+                }
+                break;
             default:
                 return;
         }
 
         base.OnPointerReleased(e);
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        if (IsShapeMode(EditingMode) && _inputDictionary.Remove(e.Pointer.Id, out _))
+        {
+            // 捕获意外丢失时不会再有 Released 事件，必须在这里结束输入占用并丢弃草稿。
+            AvaloniaSkiaInkCanvas.ShapeSession.Cancel(e.Pointer.Id);
+        }
+
+        base.OnPointerCaptureLost(e);
+    }
+
+    private static bool IsShapeMode(InkCanvasEditingMode mode)
+    {
+        return mode is InkCanvasEditingMode.InkRectangle or InkCanvasEditingMode.InkLine;
+    }
+
+    private static InkShapeKind ToShapeKind(InkCanvasEditingMode mode)
+    {
+        return mode is InkCanvasEditingMode.InkRectangle ? InkShapeKind.Rectangle : InkShapeKind.Line;
     }
 
     class InputInfo

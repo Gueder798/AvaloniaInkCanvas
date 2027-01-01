@@ -17,6 +17,7 @@ using SkiaSharp;
 
 using System.Diagnostics;
 using Gueder798.Inking.Interactives;
+using Gueder798.Inking.Shapes;
 using Gueder798.Inking.Utils;
 using InkTransformContext = (DotNetCampus.Numerics.Geometry.BoundingBox2D VisibleBounds, DotNetCampus.Numerics.Geometry.SimilarityTransformation2D TransformToRoot);
 
@@ -98,6 +99,45 @@ public class AvaloniaSkiaInkCanvas : Control
     public AvaloniaSkiaInkCanvasEraserMode EraserMode => _eraserMode ??= new AvaloniaSkiaInkCanvasEraserMode(this);
 
     private AvaloniaSkiaInkCanvasEraserMode? _eraserMode;
+
+    /// <summary>
+    /// 矩形与直线的绘制会话。
+    /// </summary>
+    internal InkShapeDrawingSession ShapeSession => _shapeSession ??= new InkShapeDrawingSession(this);
+
+    private InkShapeDrawingSession? _shapeSession;
+
+    internal Rect GetShapeCanvasBounds()
+    {
+        var width = Bounds.Width;
+        var height = Bounds.Height;
+        return new Rect(
+            0,
+            0,
+            double.IsFinite(width) && width > 0 ? width : 0,
+            double.IsFinite(height) && height > 0 ? height : 0);
+    }
+
+    /// <summary>
+    /// 将已完成的几何笔迹加入静态列表，触发一次收集事件，并使位图缓存失效以便下一帧直接绘制新笔迹。
+    /// </summary>
+    internal void CollectStaticStroke(SkiaStroke skiaStroke, int pointerId)
+    {
+        skiaStroke.EnsureIsStaticStroke();
+        if (skiaStroke.InkCanvas is not null)
+        {
+            throw new InvalidOperationException("Stroke must not be added to multiple InkCanvas instances.");
+        }
+
+        _staticStrokeList.Add(skiaStroke);
+        skiaStroke.InkCanvas = this;
+
+        // 预览期间可能一直使用静态笔迹的位图缓存；提交后必须关闭缓存，确保新笔迹在下一帧直接绘制出来。
+        UseBitmapCache(false);
+
+        StrokeCollected?.Invoke(this, new AvaloniaSkiaInkCanvasStrokeCollectedEventArgs(pointerId, skiaStroke));
+        InvalidateVisual();
+    }
 
     public void WritingStart()
     {
@@ -393,6 +433,12 @@ public class AvaloniaSkiaInkCanvas : Control
             _list = [];
             _pathList = [];
 
+            // 预览单独保存为绘制上下文，不进入位图缓存的路径列表。
+            if (inkCanvas.ShapeSession.Preview is { } preview)
+            {
+                _previewDrawContext = preview.CreateDrawContext();
+            }
+
             foreach (var skiaStroke in inkCanvas._staticStrokeList)
             {
                 var skiaStrokeDrawContext = skiaStroke.CreateDrawContext();
@@ -410,6 +456,12 @@ public class AvaloniaSkiaInkCanvas : Control
             foreach (var skiaStrokeDrawContext in _pathList)
             {
                 _list.Add(skiaStrokeDrawContext.DrawBounds);
+            }
+
+            if (_previewDrawContext is { } previewDrawContext)
+            {
+                // 即使画布上没有任何正式笔迹，预览边界也必须参与绘制边界计算，否则会被裁剪。
+                _list.Add(previewDrawContext.DrawBounds);
             }
 
             _currentRenderSynchronizerList = [];
@@ -465,6 +517,7 @@ public class AvaloniaSkiaInkCanvas : Control
         private readonly List<SkiaStrokeRenderSynchronizer> _currentRenderSynchronizerList;
         private List<Rect> _list;
         private List<SkiaStrokeDrawContext> _pathList;
+        private readonly SkiaStrokeDrawContext? _previewDrawContext;
 
         public void Dispose()
         {
@@ -472,6 +525,8 @@ public class AvaloniaSkiaInkCanvas : Control
             {
                 skiaStrokeDrawContext.Dispose();
             }
+
+            _previewDrawContext?.Dispose();
         }
 
         public bool Equals(ICustomDrawOperation? other)
@@ -541,18 +596,27 @@ public class AvaloniaSkiaInkCanvas : Control
             {
                 // 当笔迹路径不可用时，使用此调试。
 #if DEBUG
-                // 仅供调试。
-                for (var i = 0; i < _list.Count; i++)
+                // 仅在没有预览时输出调试信息，避免把预览边界当成笔迹绘制。
+                if (_previewDrawContext is null)
                 {
-                    var bounds = _list[i];
-                    var x = (float) bounds.X;
-                    var y = (float) bounds.Y;
+                    for (var i = 0; i < _list.Count; i++)
+                    {
+                        var bounds = _list[i];
+                        var x = (float) bounds.X;
+                        var y = (float) bounds.Y;
 
-                    skPaint.Color = new SKColor((uint) (Math.Sin(Math.Pow(Math.E * i, Math.PI)) * int.MaxValue));
+                        skPaint.Color = new SKColor((uint) (Math.Sin(Math.Pow(Math.E * i, Math.PI)) * int.MaxValue));
 
-                    canvas.DrawRect(x, y, 10, 10, skPaint);
+                        canvas.DrawRect(x, y, 10, 10, skPaint);
+                    }
                 }
 #endif
+            }
+
+            if (_previewDrawContext is { } previewDrawContext)
+            {
+                // 预览始终画在静态缓存和已有笔迹之上，并只在当前帧有效。
+                canvas.DrawStroke(previewDrawContext, skPaint);
             }
         }
 
