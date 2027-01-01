@@ -29,6 +29,16 @@ public partial class MainView : UserControl
         InkCanvas.EditingMode = InkCanvasEditingMode.EraseByPoint;
     }
 
+    private void RectangleModeButton_OnClick(object? sender, RoutedEventArgs e)
+    {
+        InkCanvas.EditingMode = InkCanvasEditingMode.InkRectangle;
+    }
+
+    private void LineModeButton_OnClick(object? sender, RoutedEventArgs e)
+    {
+        InkCanvas.EditingMode = InkCanvasEditingMode.InkLine;
+    }
+
     private void SwitchRendererButton_OnClick(object? sender, RoutedEventArgs e)
     {
         var settings = InkCanvas.AvaloniaSkiaInkCanvas.Settings;
