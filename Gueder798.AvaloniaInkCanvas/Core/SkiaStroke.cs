@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Skia;
 using Gueder798.Inking.Contexts;
 using Gueder798.Inking.Primitive;
+using Gueder798.Inking.Shapes;
 using Gueder798.Inking.StrokeRenderers;
 using Gueder798.Inking.Utils;
 using DotNetCampus.Numerics.Geometry;
@@ -32,6 +33,16 @@ public class SkiaStroke : IDisposable
     public AvaloniaSkiaInkCanvas? InkCanvas { get; set; }
 
     public InkId Id { get; }
+
+    /// <summary>
+    /// 笔迹路径的几何来源。自由笔迹使用默认值。
+    /// </summary>
+    internal InkStrokeGeometryKind GeometryKind { get; init; } = InkStrokeGeometryKind.Freehand;
+
+    /// <summary>
+    /// 几何笔迹是否仍为完整闭合轮廓。擦除后产生的片段为开放折线。
+    /// </summary>
+    internal bool IsClosedGeometry { get; init; }
 
     public SKPath Path { get; private set; }
 
@@ -229,15 +240,47 @@ public class SkiaStroke : IDisposable
     public static SkiaStroke CreateStaticStroke(InkId id, SKPath path, StylusPointListSpan pointList, SKColor color,
         float inkThickness, bool ownSkiaPath, ISkiaInkStrokeRenderer? inkStrokeRenderer)
     {
+        return CreateStaticStroke(id, path, pointList, color, inkThickness, ownSkiaPath, inkStrokeRenderer,
+            InkStrokeGeometryKind.Freehand, isClosedGeometry: false);
+    }
+
+    internal static SkiaStroke CreateStaticStroke(InkId id, SKPath path, StylusPointListSpan pointList, SKColor color,
+        float inkThickness, bool ownSkiaPath, ISkiaInkStrokeRenderer? inkStrokeRenderer,
+        InkStrokeGeometryKind geometryKind, bool isClosedGeometry)
+    {
         var skiaStroke = new SkiaStroke(id, path, ownSkiaPath)
         {
             Color = color,
             InkThickness = inkThickness,
             InkStrokeRenderer = inkStrokeRenderer,
+            GeometryKind = geometryKind,
+            IsClosedGeometry = isClosedGeometry,
         };
 
         skiaStroke._pointList.EnsureCapacity(pointList.Length);
         skiaStroke._pointList.AddRange(pointList.GetEnumerable());
+        skiaStroke.SetAsStatic();
+
+        return skiaStroke;
+    }
+
+    /// <summary>
+    /// 创建已包含精确几何路径和中心线点的静态几何笔迹，不经过压感拟合或自定义手写渲染器。
+    /// </summary>
+    internal static SkiaStroke CreateGeometricStroke(InkId id, IReadOnlyList<InkStylusPoint> centerlinePoints,
+        SKPath path, SKColor color, float inkThickness, InkStrokeGeometryKind geometryKind, bool isClosedGeometry)
+    {
+        var skiaStroke = new SkiaStroke(id, path, ownSkiaPath: true)
+        {
+            Color = color,
+            InkThickness = inkThickness,
+            IgnorePressure = true,
+            GeometryKind = geometryKind,
+            IsClosedGeometry = isClosedGeometry,
+        };
+
+        skiaStroke._pointList.EnsureCapacity(centerlinePoints.Count);
+        skiaStroke._pointList.AddRange(centerlinePoints);
         skiaStroke.SetAsStatic();
 
         return skiaStroke;
@@ -268,6 +311,18 @@ public class SkiaStroke : IDisposable
         {
             var point = _pointList[i];
             _pointList[i] = new InkStylusPoint(transform.Transform(point.Point), point.Pressure);
+        }
+
+        if (GeometryKind is not InkStrokeGeometryKind.Freehand)
+        {
+            // 几何笔迹使用精确等宽轮廓重建，不能被简单手写渲染器重新拟合。
+            Path = GeometryKind is InkStrokeGeometryKind.Rectangle && IsClosedGeometry
+                ? InkShapeOutlineBuilder.BuildClosedPolylinePath(_pointList, InkThickness)
+                : InkShapeOutlineBuilder.BuildOpenPolylinePath(_pointList, InkThickness);
+            Transform = SKMatrix.Identity;
+            _drawBounds = SkiaSharpExtensions.ToAvaloniaRect(Path.Bounds).ExpandLength(InkThickness);
+            InkCanvas?.InvalidateVisual();
+            return;
         }
 
         Path = new SKPath();

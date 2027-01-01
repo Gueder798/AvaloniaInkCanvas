@@ -4,6 +4,7 @@ using Avalonia.Skia;
 
 using Gueder798.Inking.Contexts;
 using Gueder798.Inking.Primitive;
+using Gueder798.Inking.Shapes;
 using DotNetCampus.Numerics;
 using DotNetCampus.Numerics.Geometry;
 
@@ -176,7 +177,8 @@ class PointPathEraserManager
                     subInkInfoForEraserPointPath.CachePath = null;
 
                     var skiaStroke = SkiaStroke.CreateStaticStroke(InkId.NewId(), skPath, pointList, originSkiaStroke.Color,
-                        originSkiaStroke.InkThickness, ownSkiaPath: true, originSkiaStroke.InkStrokeRenderer);
+                        originSkiaStroke.InkThickness, true, originSkiaStroke.InkStrokeRenderer,
+                        originSkiaStroke.GeometryKind, isClosedGeometry: false);
                     strokeList.Add(skiaStroke);
                 }
             }
@@ -247,6 +249,12 @@ class PointPathEraserManager
         if (subSpan.Length > 0)
         {
             var pointList = new StylusPointListSpan(originSkiaStroke.PointList, subSpan.Start, subSpan.Length);
+
+            if (originSkiaStroke.GeometryKind is not InkStrokeGeometryKind.Freehand)
+            {
+                // 几何笔迹只能由同一等宽轮廓规则重建，擦除后仍是平头、尖角的开放片段。
+                return InkShapeOutlineBuilder.BuildOpenPolylinePath(pointList.ToReadOnlyList(), originSkiaStroke.InkThickness);
+            }
 
             if (originSkiaStroke.InkStrokeRenderer is { } inkStrokeRenderer)
             {
